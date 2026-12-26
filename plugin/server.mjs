@@ -39550,17 +39550,15 @@ async function searchHotels(q) {
 }
 
 // plugin/src/send.ts
-var ENVELOPE_PAGE = "https://subzone.github.io/hushaway/";
-var words2 = {
-  en: { title: "Send the envelope", how: "Pick the person in the app and press send there.", partner: "For your partner", trusted: "For someone you trust", headline: "Headline", lines: "Text inside, one item per line", message: "Message with the link", copy: "Copy link", more: "Other apps", copied: "Link copied.", blocked: "The browser blocked copying. Copy the link here:", long: "This link is too long for Viber's share button, so it is copied. Paste it into the chat.", note: "Anyone with the link can read the envelope, and a sent link cannot be taken back. Leave out booking codes, document numbers and payment details.", preview: "What they will see", open: "Open in a new tab", subject: "An envelope for you" },
-  sr: { title: "Po\u0161alji kovertu", how: "Izaberi osobu u aplikaciji i tamo po\u0161alji poruku.", partner: "Za partnera", trusted: "Za osobu od poverenja", headline: "Naslov", lines: "Tekst unutra, svaka stavka u svom redu", message: "Poruka uz link", copy: "Kopiraj link", more: "Druge aplikacije", copied: "Link je kopiran.", blocked: "Pregleda\u010D nije dozvolio kopiranje. Link je ovde:", long: "Link je preduga\u010Dak za Viber dugme, pa je kopiran. Nalepi ga u razgovor.", note: "Ko ima link mo\u017Ee da pro\u010Dita kovertu, a poslat link ne mo\u017Ee da se povu\u010De. Izostavi kodove rezervacije, brojeve dokumenata i podatke o pla\u0107anju.", preview: "\u0160ta \u0107e videti", open: "Otvori u novom tabu", subject: "Koverta za tebe" }
-};
-function envelopeCode(lang, headline, lines2) {
-  const all = [headline, ...lines2];
-  const bytes = new TextEncoder().encode([lang + all.length, ...all, "."].join("\n"));
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+var PAGE = "https://subzone.github.io/hushaway/";
+function envelopeLink(trip, e) {
+  const all = [e.headline, ...e.lines];
+  return `${PAGE}#${Buffer.from([trip.language + all.length, ...all, "."].join("\n")).toString("base64url")}`;
 }
-var envelopeLink = (trip, e) => `${ENVELOPE_PAGE}#${envelopeCode(trip.language, e.headline, e.lines)}`;
+function sendLink(trip, e) {
+  const part = (s) => encodeURIComponent(s).replace(/[_~()'!*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%20/g, "_");
+  return `${PAGE}#send~${[trip.language, e.message, e.headline, ...e.lines].map(part).join("~")}~end`;
+}
 function checkEnvelope(trip, e) {
   const texts = [e.headline, ...e.lines, e.message];
   if (texts.some((t) => /\d(?:[ -]?\d){12,18}/.test(t))) throw new Error("This looks like a card or account number. Leave it out: anyone with the link can read it.");
@@ -39570,62 +39568,6 @@ function checkEnvelope(trip, e) {
   const all = texts.join("\n").toLowerCase();
   const known = [trip.destination, ...trip.options.map((o) => o.name), trip.moment?.place];
   return [...new Set(known.filter((k) => !!k && all.includes(k.toLowerCase())))].map((k) => `The partner would see "${k}". Send it only if the planner wants that.`);
-}
-var esc3 = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-var CSS2 = `
-:root{--wash:#eef2fb;--ink:#141a45;--soft:#545b86;--line:#c3cce6;--rose:#b81f5b;--display:Optima,Candara,"Noto Sans",sans-serif;--text:"Avenir Next",Avenir,"Segoe UI","Noto Sans",sans-serif}:root[lang=sr]{--display:var(--text)}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 var(--text)}:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
-main{max-width:1000px;margin:auto;padding:36px 24px 60px;display:grid;grid-template-columns:minmax(0,1fr) 375px;gap:56px}
-h1{font:500 2.4rem/1.1 var(--display);margin:0 0 8px}h2{font:500 1.3rem var(--display);margin:0 0 10px}p{margin:0}.soft{color:var(--soft)}.who{font-weight:600;margin-top:20px}a{color:inherit}
-.field{display:block;font-weight:600;margin-top:18px}.field input,.field textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:400 1rem/1.45 var(--text);color:var(--ink);background:#fff}
-.go{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 12px}.go a,.go button{border:0;border-radius:999px;background:var(--wash);color:var(--ink);font:600 1rem/1 var(--text);padding:14px 20px;text-decoration:none;cursor:pointer}.go .main{background:var(--rose);color:#fff}.go [hidden]{display:none}
-#status{min-height:1.5em;overflow-wrap:anywhere}iframe{display:block;width:100%;height:620px;border:0;border-radius:18px;margin-bottom:12px}
-@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:32px}}
-`;
-var JS = `
-const $ = (id) => document.getElementById(id), q = encodeURIComponent;
-let link = "", timer;
-function update() {
-  const msg = $("message").value.trim(), lines = $("lines").value.split("\\n").map((s) => s.trim()).filter(Boolean);
-  link = D.page + "#" + envelopeCode(D.lang, $("headline").value.trim(), lines);
-  const text = (msg + " " + link).trim(), fits = [text, link].find((t) => t.length <= 200);
-  $("whatsapp").href = "https://wa.me/?text=" + q(text);
-  $("email").href = "mailto:?subject=" + q(D.w.subject) + "&body=" + q(text);
-  $("viber").href = "viber://forward?text=" + q(fits || msg);
-  $("viber").dataset.copy = fits ? "" : "1";
-  $("open").href = link;
-  $("status").textContent = "";
-  clearTimeout(timer);
-  timer = setTimeout(() => $("view").contentWindow.location.replace(link), 300);
-}
-async function copy(done) {
-  try { await navigator.clipboard.writeText(link); $("status").textContent = done; }
-  catch { $("status").textContent = D.w.blocked + " " + link; }
-}
-for (const id of ["headline", "lines", "message"]) $(id).oninput = update;
-$("copy").onclick = () => copy(D.w.copied);
-$("viber").onclick = () => { if ($("viber").dataset.copy) copy(D.w.long); };
-if (navigator.share) {
-  $("more").hidden = false;
-  $("more").onclick = () => navigator.share({ text: $("message").value.trim(), url: link }).catch(() => {});
-}
-update();
-`;
-function renderSendPage(trip, e) {
-  const w = words2[trip.language];
-  const data = JSON.stringify({ page: ENVELOPE_PAGE, lang: trip.language, w }).replace(/</g, "\\u003c");
-  return `<!DOCTYPE html>
-<html lang="${trip.language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<title>${w.title}</title><style>${CSS2}</style></head><body><main><div>
-<h1>${w.title}</h1><p class="soft">${w.how}</p><p class="who">${w[e.to]}</p>
-<label class="field">${w.headline}<input id="headline" maxlength="80" value="${esc3(e.headline)}"></label>
-<label class="field">${w.lines}<textarea id="lines" rows="4" maxlength="800">
-${esc3(e.lines.join("\n"))}</textarea></label>
-<label class="field">${w.message}<input id="message" maxlength="140" value="${esc3(e.message)}"></label>
-<div class="go"><a class="main" id="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="main" id="viber">Viber</a><a class="main" id="email">Email</a><button id="copy" type="button">${w.copy}</button><button id="more" type="button" hidden>${w.more}</button></div>
-<p id="status" class="soft" role="status"></p><p class="soft">${w.note}</p>
-</div><div><h2>${w.preview}</h2><iframe id="view" title="${w.preview}"></iframe><a id="open" target="_blank" rel="noopener noreferrer">${w.open}</a></div></main>
-<script>const D=${data};${envelopeCode.toString()}${JS}</script></body></html>`;
 }
 
 // plugin/src/store.ts
@@ -39686,7 +39628,7 @@ function deleteTrip(id) {
 }
 
 // plugin/src/server.ts
-var server = new McpServer({ name: "hushaway", version: "0.5.0" });
+var server = new McpServer({ name: "hushaway", version: "0.6.0" });
 var newId = (bytes = 3) => randomBytes2(bytes).toString("hex");
 var tripId = external_exports.string().describe("Trip id");
 var audience = external_exports.enum(["planner", "partner"]);
@@ -39881,7 +39823,7 @@ server.registerTool("create_proposal_page", {
 });
 server.registerTool("create_envelope_link", {
   title: "Create envelope link",
-  description: "Make a link that opens as a sealed envelope, and a page with WhatsApp, Viber, and email buttons for it. This sends nothing. Anyone with the link can read the text, so pass only text the planner approved.",
+  description: "Make a sealed envelope. sendLink is for the planner: a preview with send buttons. link is what the recipient opens, for use in an email. This sends nothing. Anyone with the link can read the text, so pass only text the planner approved.",
   inputSchema: {
     tripId,
     to: external_exports.enum(["partner", "trusted"]).describe("partner: only the teaser. trusted: a friend or relative who may know the booking."),
@@ -39893,8 +39835,7 @@ server.registerTool("create_envelope_link", {
 }, async ({ tripId: tripId2, ...envelope }) => {
   const trip = loadTrip(tripId2);
   const warnings2 = checkEnvelope(trip, envelope);
-  const file2 = saveExport(trip, "planner", `send-${envelope.to}.html`, renderSendPage(trip, envelope), await projectFolder());
-  return reply({ file: file2, link: envelopeLink(trip, envelope), warnings: warnings2 });
+  return reply({ sendLink: sendLink(trip, envelope), link: envelopeLink(trip, envelope), warnings: warnings2 });
 });
 server.registerTool("export_calendar", {
   title: "Export calendar",

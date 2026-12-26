@@ -23,14 +23,17 @@ They stay there until you delete them. Ask Claude to delete a trip, or delete th
 - **trivago** receives hotel searches: map coordinates, dates, two travelers, your country, currency, and filters.
 - **Kiwi.com and trivago image servers** receive a request for each photo when your trip page is created.
 - **Anthropic** processes your conversation with Claude, including web searches made for the trip, under its own terms.
+
+As with any web request, these services can see your IP address. The full edition does not send them the occasion, names, or your notes. When you open a booking link, that site's own privacy policy applies.
+
+## Both editions: envelope links
+
 - **GitHub Pages** hosts the page that opens envelope links. When you preview or someone opens an envelope, GitHub receives a normal page request. The text of the envelope is in the part of the link after `#`, which browsers do not send to GitHub.
 - **The app you choose**, such as WhatsApp, Viber, or your email service, receives the whole link and message when you send an envelope. If you ask Claude to email it, Claude uses your connected email service.
 
 Anyone with an envelope link can read its text. A link cannot be taken back or deleted by the author, because the text is stored only in the link.
 
-As with any web request, these services can see your IP address. The full edition does not send them the occasion, names, or your notes. When you open a booking link, that site's own privacy policy applies.
-
-## Both editions
+## Both editions: what is not collected
 
 Hushaway does not ask for passwords, payment details, or passport numbers. It is not intended for people under 18.
 

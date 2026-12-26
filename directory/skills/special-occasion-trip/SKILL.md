@@ -21,39 +21,33 @@ Search results are long, and everything in the conversation is paid for again on
 
 ## How to ask
 
-Ask with clickable choices, not typed questions. Use the `AskUserQuestion` tool whenever it is available, for every question in this skill:
+Every question costs the user a step. Before asking, check whether you can assume the answer, say so, and let them correct it.
 
-- Up to four questions per card, two to four short options each, in the user's language. Put related questions on one card.
-- The tool adds its own "Other" field for typed answers. Never add an "Other" option yourself.
-- Make options concrete and fitted to what the user already said. Give budgets as ranges in the user's currency and dates as real upcoming months or weekends.
-- Allow several answers where they can combine, such as interests or extras.
-- Never ask for something the user already told you. Skip the card when nothing is missing.
-- If the tool is not available, write the same questions with numbered options and say that a different answer is fine.
+- Ask one card before the plan, and no more. Use the `AskUserQuestion` tool when it is available: up to four questions, two to four short options each, in the user's language. It adds its own "Other" field, so never add one.
+- If the tool is not available, ask everything in one short message that can be answered in one line, with an example answer.
+- Make options concrete: budgets as ranges in the user's currency, dates as real upcoming weekends.
+- Never ask for something the user already told you, and never ask "shall I continue?". Continue.
 
-## 1. Ask
+## 1. Ask only what blocks the search
 
-Find out what is missing from this list:
+A search needs three things: **when, from where, and the total budget for two**. Ask for the missing ones on one card. Offer real dates at once, not first a month and then a date. If the user named only a month, choose a weekend in it yourself and say which. If the user has no destination, add one question about the kind of place. If nothing is missing, ask nothing.
 
-| Question | Example options |
+Assume the rest and state it in one line, such as "I assumed two nights, a surprise, and a relaxed pace. Tell me if that is wrong.":
+
+| Not said | Assume |
 | :--- | :--- |
-| Occasion | Weekend getaway, anniversary, proposal, honeymoon |
-| When | Two or three fitting months, "I'm flexible" |
-| Departure city | The likely city and nearby airports |
-| Total budget for two | Three or four ranges |
-| Length | Weekend, 4-5 days, a week or more |
-| Surprise | Yes, no. Ask for a weekend too. For a proposal, assume yes and do not ask |
+| Occasion | Weekend getaway |
+| Length | Friday to Sunday; 7 nights for a honeymoon |
+| Surprise | Yes if the user speaks of a surprise or a proposal, otherwise no |
+| First and last day | Leave Friday after work, back Sunday evening |
+| Pace and tastes | Good food, one highlight a day, free time |
+| Proposal | Private, near sunset, no photographer |
 
-Use one card, or two when more than four answers are missing. After a month is chosen, offer specific dates on the next card. Give the trip a neutral title such as "A weekend in May".
+For a proposal or an anniversary, you may use one question on the card for the detail that matters most, such as private or public, or a place they both love. Choose a neutral title such as "A weekend in May".
 
-Later, when it matters, ask the same way:
-- **Weekend getaway:** what they want most (food, rest, sights, nightlife), how early they can leave on the first day, and how late they can be back. It needs no big moment; one highlight is enough.
-- **Proposal:** private or public, time of day, photographer, whether the partner suspects anything.
-- **Anniversary:** shared places and tastes, one experience they would remember.
-- **Honeymoon:** wedding date, pace, mix of beach, city, and adventure, and any name change after the wedding.
+## 2. Choose the place
 
-## 2. Offer three ideas
-
-Three clearly different destinations or styles, each with why it fits and one drawback. Run a quick live search for each before quoting a cost. Describe them in the message, then let the user pick on a card with one option per idea, plus "Show me others". Skip this step when the user already chose the destination.
+If the user named a destination, skip this step. Otherwise offer three clearly different ones on one card, each with a live price, why it fits, and one drawback, with your recommendation first. After the choice, go straight to the finished plan.
 
 ## 3. Search
 
@@ -70,16 +64,35 @@ If a search returns nothing or fails, say so. Never fill the gap with an invente
 - **The moment:** time, place, and a backup time and place. The backup must work in bad weather.
 - **Schedule:** flights, transfers, rest, and meals. Leave free time; one highlight a day is enough.
 - **Messages:** draft what to send to a photographer, florist, restaurant, or hotel. The user sends them. Call something confirmed only when the user gives you the supplier's reply.
-- When there are real alternatives for the flight, hotel, or moment, let the user choose on a card. Show the price and the main difference in each option, and put your recommendation first.
+- Choose the flight, hotel, and moment yourself, within the budget. Do not stop to ask. Name the best alternative to each with its price, so the user can swap it with one word.
 
 Before you show the plan, check it: no overlapping times, enough time between the flight and the first plan, total within budget, a backup for the moment, and local times throughout. Fix or mention each problem.
 
 ## 5. Show and book
 
+- Finish in one go: search, plan, and page, without stopping in between.
 - **Planner page:** follow [references/planner-page.md](references/planner-page.md). Make it an artifact when you can, otherwise an HTML file in the open folder.
-- **Partner page:** only when the user asks. Follow [references/partner-page.md](references/partner-page.md).
 - Before booking, repeat the search for the selected flight and hotel. Say if the price or terms changed.
 - Give the links in booking order. The user signs in and pays on the supplier's site. You cannot book or pay, so never say that something is booked until the user confirms it.
+
+## 6. Send the envelope
+
+When the user says the trip is booked, or asks for an envelope, write it at once. It is a link that opens as a sealed envelope on any phone. Do not ask who it is for or how to send it:
+
+- **For the partner** by default: only a teaser. No place, dates, or booking.
+- **For someone they trust**, such as whoever watches the kids, when the user mentions one: dates, flight, and hotel, as booked.
+
+Leave out booking codes, document numbers, and payment details, even if the user mentions them.
+
+Build the link by hand in this form, on one line, and give it as one link, such as "Check and send":
+
+https://subzone.github.io/hushaway/#send~en~This_is_for_you:~Pack_for_two_days~Friday._Leave_the_rest_to_me.~end
+
+- The parts, separated by `~`: the word send, the two-letter language code, the message sent with the link, the headline, up to eight lines of text, the word end.
+- Write `_` for each space. Do not use `~`, `_`, `%`, `#`, brackets, or quotation marks in the texts. Keep letters such as č or é as they are.
+- Keep it short: a headline of up to 60 characters, and lines of up to 100.
+
+Also show the message, headline, and lines in your reply, so the user can check them. The link opens a preview with buttons for the phone's apps, WhatsApp, Viber, and email. The user picks the person and sends; you cannot do that. Say once that anyone with the link can read it. Never say it was sent unless the user told you.
 
 ## Always
 

@@ -19,39 +19,33 @@ Every result stays in the conversation and is paid for again on each later step,
 
 ## How to ask
 
-Ask with clickable choices, not typed questions. Use the `AskUserQuestion` tool whenever it is available, for every question in this skill:
+Every question costs the user a step. Before asking, check whether you can assume the answer, say so, and let them correct it.
 
-- Up to four questions per card, two to four short options each, in the user's language. Put related questions on one card.
-- The tool adds its own "Other" field for typed answers. Never add an "Other" option yourself.
-- Make options concrete and fitted to what the user already said. Give budgets as ranges in the user's currency and dates as real upcoming months or weekends.
-- Allow several answers where they can combine, such as interests or extras.
-- Never ask for something the user already told you. Skip the card when nothing is missing.
-- If the tool is not available, write the same questions with numbered options and say that a different answer is fine.
+- Ask one card before the plan, and no more. Use the `AskUserQuestion` tool when it is available: up to four questions, two to four short options each, in the user's language. It adds its own "Other" field, so never add one.
+- If the tool is not available, ask everything in one short message that can be answered in one line, with an example answer.
+- Make options concrete: budgets as ranges in the user's currency, dates as real upcoming weekends.
+- Never ask for something the user already told you, and never ask "shall I continue?". Continue.
 
-## 1. Ask
+## 1. Ask only what blocks the search
 
-Find out what is missing from this list:
+A search needs three things: **when, from where, and the total budget for two**. Ask for the missing ones on one card. Offer real dates at once, not first a month and then a date. If the user named only a month, choose a weekend in it yourself and say which. If the user has no destination, add one question about the kind of place. If nothing is missing, ask nothing.
 
-| Question | Example options |
+Assume the rest and state it in one line, such as "I assumed two nights, a surprise, and a relaxed pace. Tell me if that is wrong.":
+
+| Not said | Assume |
 | :--- | :--- |
-| Occasion | Weekend getaway, anniversary, proposal, honeymoon |
-| When | Two or three fitting months, "I'm flexible" |
-| Departure city | The likely city and nearby airports |
-| Total budget for two | Three or four ranges |
-| Length | Weekend, 4-5 days, a week or more |
-| Surprise | Yes, no. Ask for a weekend too. For a proposal, assume yes and do not ask |
+| Occasion | Weekend getaway |
+| Length | Friday to Sunday; 7 nights for a honeymoon |
+| Surprise | Yes if the user speaks of a surprise or a proposal, otherwise no |
+| First and last day | Leave Friday after work, back Sunday evening |
+| Pace and tastes | Good food, one highlight a day, free time |
+| Proposal | Private, near sunset, no photographer |
 
-Use one card, or two when more than four answers are missing. After a month is chosen, offer specific dates on the next card. Then call `create_trip` with a neutral title such as "Vikend u maju".
+For a proposal or an anniversary, you may use one question on the card for the detail that matters most, such as private or public, or a place they both love. Choose a neutral title such as "Vikend u maju", and call `create_trip`.
 
-Later, when it matters, ask the same way:
-- **Weekend getaway:** what they want most (food, rest, sights, nightlife), how early they can leave on the first day, and how late they can be back. It needs no big moment; one highlight is enough.
-- **Proposal:** private or public, time of day, photographer, whether the partner suspects anything.
-- **Anniversary:** shared places and tastes, one experience they would remember.
-- **Honeymoon:** wedding date, pace, mix of beach, city, and adventure, and any name change after the wedding.
+## 2. Choose the place
 
-## 2. Offer three ideas
-
-Three clearly different destinations or styles, each with why it fits and one drawback. Run a quick live search for each before quoting a cost. Describe them in the message, then let the user pick on a card with one option per idea, plus "Show me others".
+If the user named a destination, skip this step. Otherwise offer three clearly different ones on one card, each with a live price, why it fits, and one drawback, with your recommendation first. After the choice, go straight to the finished plan.
 
 ## 3. Search
 
@@ -68,28 +62,30 @@ Save good results with `save_options` by `ref`. If a search returns nothing or f
 - `set_moment` with a backup time and place. The backup must work in bad weather.
 - `set_schedule` with flights, transfers, rest, and meals. Leave free time; one highlight a day is enough.
 - `save_request` for a photographer, flowers, ring handover, private dinner, or room setup. Draft the message; the user sends it. Mark it `confirmed` only when the user gives you the supplier's reply.
-- When there are real alternatives for the flight, hotel, or moment, let the user choose on a card. Show the price and the main difference in each option, and put your recommendation first.
+- Choose the flight, hotel, and moment yourself, within the budget. Do not stop to ask. Name the best alternative to each with its price, so the user can swap it with one word.
 - Read the returned `warnings` and fix or mention each one.
 
 ## 5. Show and book
 
-- `create_proposal_page` for the planner, and link the file it returns. The file is in the open project folder, so the app can show it.
-- Create a partner version only when the user asks. First tell them exactly which texts it will show, including the title. Dates and times are hidden unless the user wants them shown. A calendar event always shows its time.
+- Finish in one go: search, plan, and page, without stopping in between. Then call `create_proposal_page` for the planner, and link the file it returns. The file is in the open project folder, so the app can show it.
+- Create a partner page or calendar only when the user asks; the envelope link in step 6 is the quicker way. First tell them exactly which texts it will show, including the title. Dates and times are hidden unless the user wants them shown. A calendar event always shows its time.
 - Before booking, repeat the search for the selected options and record it with `update_option` and `freshRef`. Say if it changed.
 - Give the links in booking order. The user signs in and pays on the supplier's site. You cannot book or pay, so never say that something is booked until the user confirms it.
 - `export_calendar` when the plan is final.
 
 ## 6. Send the envelope
 
-After the user says the trip is booked, offer once to send an envelope: a link that opens as a sealed envelope on any phone. Also do it whenever they ask.
+When the user says the trip is booked, or asks for an envelope, write it at once. It is a link that opens as a sealed envelope on any phone. Do not ask who it is for or how to send it:
 
-1. Ask on a card who it is for and how to send it: WhatsApp, Viber, or email.
-   - **Partner:** only the teaser. No place, dates, or booking.
-   - **Someone they trust**, such as whoever watches the kids: dates, flight, and hotel, as the user booked them.
-2. Show the exact headline, lines, and message, and wait for a yes. Leave out booking codes, document numbers, and payment details, even if the user mentions them. Say that anyone with the link can read it.
-3. Call `create_envelope_link`. If it returns `warnings`, settle them with the user before anything is sent.
-4. **WhatsApp or Viber:** link the returned file and tell the user to open it in their browser. They press the button, pick the person, and send. You cannot send these yourself.
-5. **Email:** if a connected email tool such as Gmail can send, show the recipient, subject, and text with the link, and send only after a yes to exactly that. Take the address only from the user. Otherwise use the email button on the page.
+- **For the partner** by default: only a teaser. No place, dates, or booking.
+- **For someone they trust**, such as whoever watches the kids, when the user mentions one: dates, flight, and hotel, as booked.
+
+Leave out booking codes, document numbers, and payment details, even if the user mentions them.
+
+1. Call `create_envelope_link`. Settle its `warnings` with the user before you give any link.
+2. Show the message, headline, and lines, then `sendLink` as one link, such as "Check and send". It opens a preview with buttons for the phone's apps, WhatsApp, Viber, and email. The user picks the person and sends; you cannot do that. Say once that anyone with the link can read it.
+3. If the user wants other words, call the tool again.
+4. **If they ask you to email it** and a connected email tool such as Gmail can send, show the recipient, subject, and text with `link`, and send only after a yes to exactly that. Take the address only from the user.
 
 Never say it was sent unless your email tool confirmed it or the user told you.
 

@@ -7,11 +7,11 @@ import { z } from "zod";
 import { fetchImages } from "./images.ts";
 import { renderCalendar, renderPage } from "./render.ts";
 import { fromRef, searchFlights, searchHotels } from "./search.ts";
-import { checkEnvelope, envelopeLink, renderSendPage } from "./send.ts";
+import { checkEnvelope, envelopeLink, sendLink } from "./send.ts";
 import { deleteTrip, listTrips, loadTrip, saveExport, saveTrip } from "./store.ts";
 import { assertValid, day, detailsFields, momentInput, optionInput, scheduleInput, warnings, type Trip } from "./trip.ts";
 
-const server = new McpServer({ name: "hushaway", version: "0.5.0" });
+const server = new McpServer({ name: "hushaway", version: "0.6.0" });
 const newId = (bytes = 3) => randomBytes(bytes).toString("hex");
 const tripId = z.string().describe("Trip id");
 const audience = z.enum(["planner", "partner"]);
@@ -207,7 +207,7 @@ server.registerTool("create_proposal_page", {
 
 server.registerTool("create_envelope_link", {
   title: "Create envelope link",
-  description: "Make a link that opens as a sealed envelope, and a page with WhatsApp, Viber, and email buttons for it. This sends nothing. Anyone with the link can read the text, so pass only text the planner approved.",
+  description: "Make a sealed envelope. sendLink is for the planner: a preview with send buttons. link is what the recipient opens, for use in an email. This sends nothing. Anyone with the link can read the text, so pass only text the planner approved.",
   inputSchema: {
     tripId,
     to: z.enum(["partner", "trusted"]).describe("partner: only the teaser. trusted: a friend or relative who may know the booking."),
@@ -219,8 +219,7 @@ server.registerTool("create_envelope_link", {
 }, async ({ tripId, ...envelope }) => {
   const trip = loadTrip(tripId);
   const warnings = checkEnvelope(trip, envelope);
-  const file = saveExport(trip, "planner", `send-${envelope.to}.html`, renderSendPage(trip, envelope), await projectFolder());
-  return reply({ file, link: envelopeLink(trip, envelope), warnings });
+  return reply({ sendLink: sendLink(trip, envelope), link: envelopeLink(trip, envelope), warnings });
 });
 
 server.registerTool("export_calendar", {

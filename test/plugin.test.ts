@@ -148,23 +148,29 @@ test("delete removes the trip and its files", async () => {
   await assert.rejects(call("get_trip", { tripId }), /Unknown trip/);
 });
 
-/** Runs the reader of the published envelope page on a link. */
-function openEnvelope(link: string) {
-  const code = readFileSync("envelope/index.html", "utf8").match(/function read\(\) \{[\s\S]*?\n\}/)![0];
-  return JSON.parse(runInNewContext(`${code};JSON.stringify(read())`, { location: { hash: new URL(link).hash }, atob, TextDecoder, Uint8Array }));
+/** Runs a reader of the envelope page on a link. */
+function openEnvelope(link: string, reader = "read") {
+  const code = readFileSync("envelope/index.html", "utf8").match(new RegExp(`function ${reader}\\(\\) \\{[\\s\\S]*?\\n\\}`))![0];
+  return JSON.parse(runInNewContext(`${code};JSON.stringify(${reader}())`, { location: { hash: new URL(link).hash }, atob, TextDecoder, Uint8Array }));
 }
 
 test("an envelope link holds exactly the approved text", async () => {
   const tripId = await newTrip({ destination: "SECRET", language: "sr" });
-  const { file, link, warnings } = await call("create_envelope_link", { tripId, to: "partner", headline: "Spakuj se za dva dana 💌", lines: ["Petak. Ostalo prepusti meni.", "Đurđevak & <b>čaj</b>"], message: "Ovo je za tebe:" });
+  const { sendLink, link, warnings } = await call("create_envelope_link", { tripId, to: "partner", headline: "Spakuj se za dva dana 💌", lines: ["Petak. Ostalo prepusti meni.", "Đurđevak & <b>čaj</b>"], message: "Ovo je za tebe:" });
   assert.deepEqual(openEnvelope(link), { lang: "sr", title: "Spakuj se za dva dana 💌", lines: ["Petak. Ostalo prepusti meni.", "Đurđevak & <b>čaj</b>"] });
   assert.deepEqual(warnings, []);
   for (let i = link.indexOf("#") + 1; i < link.length; i++) assert.equal(openEnvelope(link.slice(0, i)), null, `cut at ${i}`);
-  const page = readFileSync(file, "utf8");
-  assert.doesNotMatch(page, /<b>|SECRET/);
-  assert.match(page, /function envelopeCode/);
-  await call("delete_trip", { tripId });
-  assert.equal(existsSync(file), false);
+  const planner = { lang: "sr", message: "Ovo je za tebe:", title: "Spakuj se za dva dana 💌", lines: ["Petak. Ostalo prepusti meni.", "Đurđevak & <b>čaj</b>"] };
+  assert.deepEqual(openEnvelope(sendLink, "readSend"), planner);
+  for (let i = sendLink.indexOf("#") + 1; i < sendLink.length; i++) assert.equal(openEnvelope(sendLink.slice(0, i), "readSend"), null, `cut at ${i}`);
+});
+
+test("separators in the text survive, and a link written by hand opens", async () => {
+  const { sendLink } = await call("create_envelope_link", { tripId: await newTrip(), to: "partner", headline: "50% off_you~me (really)", message: "Don't wait!" });
+  assert.doesNotMatch(sendLink, /[()'\s]/);
+  assert.deepEqual(openEnvelope(sendLink, "readSend"), { lang: "en", message: "Don't wait!", title: "50% off_you~me (really)", lines: [] });
+  const example = readFileSync("directory/skills/special-occasion-trip/SKILL.md", "utf8").match(/^https:.*#send~.*$/m)![0];
+  assert.deepEqual(openEnvelope(example, "readSend"), { lang: "en", message: "This is for you:", title: "Pack for two days", lines: ["Friday. Leave the rest to me."] });
 });
 
 test("an envelope does not reveal the surprise or a card number", async () => {

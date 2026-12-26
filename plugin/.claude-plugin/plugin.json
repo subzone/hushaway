@@ -1,7 +1,7 @@
 {
   "name": "hushaway",
   "displayName": "Hushaway",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Plan a weekend getaway, anniversary, proposal, or honeymoon with live flight and hotel prices, a backup plan, and a page for your partner that keeps the surprise.",
   "author": { "name": "subzone", "url": "https://github.com/subzone" },
   "license": "MIT",
