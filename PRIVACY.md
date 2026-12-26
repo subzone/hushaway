@@ -2,23 +2,31 @@
 
 Last updated: 26 December 2026
 
-Hushaway is a plugin that runs on your computer. The author does not operate a server for it and receives no data from it. It has no analytics.
+Hushaway is a plugin for Claude. The author does not operate a server for it and receives no data from it. It has no analytics.
 
-## Stored on your computer
+There are two editions. The **full edition**, installed from GitHub, runs a small program on your computer. The **directory edition**, made for the Claude directory, only gives Claude instructions and connects it to Kiwi.com and trivago.
+
+## Directory edition
+
+It runs nothing on your computer. The plan stays in your Claude conversation and in the pages Claude creates for you, until you delete them. Claude sends flight searches to Kiwi.com and hotel searches to trivago: places, dates, number of travelers, your country, currency, and filters. Claude is told never to include the occasion, names, or the surprise. Anthropic processes the conversation, including web searches, under its own terms.
+
+## Full edition: stored on your computer
 
 - Trip details you give Claude, such as dates, budget, notes, plans, and messages, are stored as files in `~/.hushaway`, or in the folder set in `HUSHAWAY_DATA`.
 - Trip pages and calendar files are stored in `trip-plans/` in the folder you have open.
 
 They stay there until you delete them. Ask Claude to delete a trip, or delete the files yourself.
 
-## Sent to others
+## Full edition: sent to others
 
 - **Kiwi.com** receives flight searches: cities, dates, two travelers, currency, and filters.
 - **trivago** receives hotel searches: map coordinates, dates, two travelers, your country, currency, and filters.
 - **Kiwi.com and trivago image servers** receive a request for each photo when your trip page is created.
 - **Anthropic** processes your conversation with Claude, including web searches made for the trip, under its own terms.
 
-As with any web request, these services can see your IP address. The plugin does not send them the occasion, names, or your notes. When you open a booking link, that site's own privacy policy applies.
+As with any web request, these services can see your IP address. The full edition does not send them the occasion, names, or your notes. When you open a booking link, that site's own privacy policy applies.
+
+## Both editions
 
 Hushaway does not ask for passwords, payment details, or passport numbers. It is not intended for people under 18.
 

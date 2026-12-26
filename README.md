@@ -12,6 +12,8 @@ claude plugin install hushaway@hushaway
 
 See the [plugin README](plugin/README.md) for what it does, sends, and stores, and the [privacy policy](PRIVACY.md).
 
+There is also a [light edition](directory/README.md) in `directory/`, made for the Claude directory. It has no local program: only instructions and the Kiwi.com and trivago connectors. Install one edition, not both.
+
 ## Development
 
 Requires Node.js 22.18 or newer. The plugin is in `plugin/`: source in `plugin/src/`, built into `plugin/server.mjs`. Commit both after a change.
