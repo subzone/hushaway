@@ -1,0 +1,8 @@
+{
+  "name": "hushaway",
+  "description": "Hushaway, a planner for surprise trips, anniversaries, proposals, and honeymoons.",
+  "owner": { "name": "subzone" },
+  "plugins": [
+    { "name": "hushaway", "source": "./plugin", "description": "Plan an anniversary, proposal, or honeymoon and keep the surprise." }
+  ]
+}

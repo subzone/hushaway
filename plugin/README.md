@@ -1,0 +1,39 @@
+# Hushaway
+
+Hushaway helps you plan an anniversary, a marriage proposal, or a honeymoon in Claude, and keeps the surprise a surprise.
+
+Tell Claude something like "I want to propose in Santorini in May, flying from Vienna, budget 1,500 euros". It asks a few questions, searches live flights and hotels, plans the days around the big moment, and adds a backup plan for bad weather.
+
+## What you get
+
+- **Live prices** for flights from Kiwi.com and hotels from trivago. No API keys or accounts needed.
+- **A trip page for you** with photos, budget, booking links, a schedule, and messages to send to hotels or photographers.
+- **A sealed envelope for your partner:** a separate page that shows only the title and the text you approve.
+- **A calendar file** with neutral titles, so a surprise does not show up on a shared screen.
+- **Warnings** about overlapping plans, an exceeded budget, old prices, or a missing backup plan.
+
+Hushaway does not book or pay for anything. You open the links and book on the supplier's own site. Prices can change until you do.
+
+## Install
+
+```bash
+claude plugin marketplace add subzone/hushaway
+```
+
+```bash
+claude plugin install hushaway@hushaway
+```
+
+It needs Node.js 22 or newer. Start a new session afterwards and describe your trip, or run `/hushaway:special-occasion-trip`.
+
+## What it runs, sends, and stores
+
+- **Runs:** one local program, `server.mjs`, started with `node`. It is built from the readable source in `src/` and has no install scripts or hooks.
+- **Sends:** flight searches go to `mcp.kiwi.com` and hotel searches go to `mcp.trivago.com`. They contain cities or map coordinates, dates, two travelers, currency, and filters. Hotel searches also contain your country. The occasion, names, and the surprise are never included.
+- **Fetches:** photos for your trip page from `images.kiwi.com` and `imgcy.trivago.com`. They are saved inside the page, so opening it contacts nobody.
+- **Researches:** a small helper agent, `trip-researcher`, uses Claude's web search for facts such as opening hours.
+- **Stores:** trips in `~/.hushaway` on your computer, and pages and calendars in `trip-plans/` in the folder you have open. Git ignores that folder. Set `HUSHAWAY_DATA` to store trips elsewhere.
+
+There is no analytics, and nothing is sent to the author. Ask Claude to delete a trip to remove it and its files. See the [privacy policy](https://github.com/subzone/hushaway/blob/main/PRIVACY.md).
+
+Hushaway is an independent project. It is not affiliated with or endorsed by Kiwi.com, trivago, or Anthropic.
