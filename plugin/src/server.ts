@@ -7,13 +7,15 @@ import { z } from "zod";
 import { fetchImages } from "./images.ts";
 import { renderCalendar, renderPage } from "./render.ts";
 import { fromRef, searchFlights, searchHotels } from "./search.ts";
+import { checkEnvelope, envelopeLink, renderSendPage } from "./send.ts";
 import { deleteTrip, listTrips, loadTrip, saveExport, saveTrip } from "./store.ts";
 import { assertValid, day, detailsFields, momentInput, optionInput, scheduleInput, warnings, type Trip } from "./trip.ts";
 
-const server = new McpServer({ name: "hushaway", version: "0.4.0" });
+const server = new McpServer({ name: "hushaway", version: "0.5.0" });
 const newId = (bytes = 3) => randomBytes(bytes).toString("hex");
 const tripId = z.string().describe("Trip id");
 const audience = z.enum(["planner", "partner"]);
+const line = z.string().trim().min(1).regex(/^[^\r\n]*$/, "Use one line");
 
 const reply = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data) }] });
 
@@ -201,6 +203,24 @@ server.registerTool("create_proposal_page", {
   const trip = loadTrip(tripId);
   const images = audience === "planner" ? await fetchImages(trip.options.flatMap((o) => o.image ?? [])) : {};
   return reply({ file: saveExport(trip, audience, "html", renderPage(trip, audience, partnerSeesDates, images), await projectFolder()), warnings: audience === "planner" ? warnings(trip) : undefined });
+});
+
+server.registerTool("create_envelope_link", {
+  title: "Create envelope link",
+  description: "Make a link that opens as a sealed envelope, and a page with WhatsApp, Viber, and email buttons for it. This sends nothing. Anyone with the link can read the text, so pass only text the planner approved.",
+  inputSchema: {
+    tripId,
+    to: z.enum(["partner", "trusted"]).describe("partner: only the teaser. trusted: a friend or relative who may know the booking."),
+    headline: line.max(80),
+    lines: z.array(line.max(160)).max(8).default([]),
+    message: line.max(140).describe("Short text sent with the link. The recipient reads it before opening the envelope."),
+  },
+  annotations: write,
+}, async ({ tripId, ...envelope }) => {
+  const trip = loadTrip(tripId);
+  const warnings = checkEnvelope(trip, envelope);
+  const file = saveExport(trip, "planner", `send-${envelope.to}.html`, renderSendPage(trip, envelope), await projectFolder());
+  return reply({ file, link: envelopeLink(trip, envelope), warnings });
 });
 
 server.registerTool("export_calendar", {

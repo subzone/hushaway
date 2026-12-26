@@ -7,6 +7,7 @@ import { after, before, test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { ListRootsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { runInNewContext } from "node:vm";
 import { parsePrice } from "../plugin/src/search.ts";
 import { toInstant } from "../plugin/src/trip.ts";
 
@@ -145,4 +146,33 @@ test("delete removes the trip and its files", async () => {
   await call("delete_trip", { tripId });
   assert.equal(existsSync(file), false);
   await assert.rejects(call("get_trip", { tripId }), /Unknown trip/);
+});
+
+/** Runs the reader of the published envelope page on a link. */
+function openEnvelope(link: string) {
+  const code = readFileSync("envelope/index.html", "utf8").match(/function read\(\) \{[\s\S]*?\n\}/)![0];
+  return JSON.parse(runInNewContext(`${code};JSON.stringify(read())`, { location: { hash: new URL(link).hash }, atob, TextDecoder, Uint8Array }));
+}
+
+test("an envelope link holds exactly the approved text", async () => {
+  const tripId = await newTrip({ destination: "SECRET", language: "sr" });
+  const { file, link, warnings } = await call("create_envelope_link", { tripId, to: "partner", headline: "Spakuj se za dva dana 💌", lines: ["Petak. Ostalo prepusti meni.", "Đurđevak & <b>čaj</b>"], message: "Ovo je za tebe:" });
+  assert.deepEqual(openEnvelope(link), { lang: "sr", title: "Spakuj se za dva dana 💌", lines: ["Petak. Ostalo prepusti meni.", "Đurđevak & <b>čaj</b>"] });
+  assert.deepEqual(warnings, []);
+  for (let i = link.indexOf("#") + 1; i < link.length; i++) assert.equal(openEnvelope(link.slice(0, i)), null, `cut at ${i}`);
+  const page = readFileSync(file, "utf8");
+  assert.doesNotMatch(page, /<b>|SECRET/);
+  assert.match(page, /function envelopeCode/);
+  await call("delete_trip", { tripId });
+  assert.equal(existsSync(file), false);
+});
+
+test("an envelope does not reveal the surprise or a card number", async () => {
+  const tripId = await newTrip({ destination: "Rome" });
+  const send = (extra: object) => call("create_envelope_link", { tripId, to: "partner", headline: "Pack", message: "For you:", ...extra });
+  await assert.rejects(send({ message: "Our engagement trip:" }), /reveal/);
+  await assert.rejects(send({ to: "trusted", lines: ["4111 1111 1111 1111"] }), /card/);
+  await assert.rejects(send({ lines: ["two\nlines"] }), /one line/);
+  assert.match((await send({ lines: ["Rome on Friday"] })).warnings[0], /Rome/);
+  assert.deepEqual((await send({ to: "trusted", headline: "Rome, 16-18 April 2027", lines: ["Out: 2027-04-16 07:05", "Call +381 64 123 4567"] })).warnings, []);
 });

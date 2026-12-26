@@ -16,6 +16,8 @@ There is also a [light edition](directory/README.md) in `directory/`, made for t
 
 ## Development
 
+The page that opens envelope links is `envelope/index.html`. Its published copy is on the `gh-pages` branch, so copy it there after a change.
+
 Requires Node.js 22.18 or newer. The plugin is in `plugin/`: source in `plugin/src/`, built into `plugin/server.mjs`. Commit both after a change.
 
 ```bash

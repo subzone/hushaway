@@ -106,14 +106,17 @@ export type Trip = {
 const REVEALING =
   /propos|engage|\bring\b|marry|marriage|wedding|honeymoon|anniversar|surpris|prosid|zaprosi|veridb|prsten|vencanj|svadb|godisnjic|medeni|iznenad|просид|запроси|веридб|прстен|венчањ|свадб|годишњиц|медени|изненађ/i;
 
+export function revealing(text: string): boolean {
+  return REVEALING.test(text) || REVEALING.test(text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+}
+
 /** Throws when the stored details contradict each other or would leak the surprise. */
 export function assertValid(trip: Trip) {
   if (trip.startDate && trip.endDate && trip.endDate < trip.startDate) throw new Error("endDate is before startDate.");
   if (trip.surprise) {
     const shared = [trip.title, ...trip.options.map((o) => o.partnerText), ...trip.schedule.map((s) => s.partnerText)];
     for (const text of shared) {
-      const plain = text?.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      if (text && (REVEALING.test(text) || REVEALING.test(plain!))) {
+      if (text && revealing(text)) {
         throw new Error(`"${text}" could reveal the surprise to the partner. Use neutral wording.`);
       }
     }

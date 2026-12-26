@@ -246,13 +246,13 @@ var require_scope = __commonJS({
       }
     };
     exports.ValueScopeName = ValueScopeName;
-    var line = (0, code_1._)`\n`;
+    var line2 = (0, code_1._)`\n`;
     var ValueScope = class extends Scope {
       constructor(opts) {
         super(opts);
         this._values = {};
         this._scope = opts.scope;
-        this.opts = { ...opts, _n: opts.lines ? line : code_1.nil };
+        this.opts = { ...opts, _n: opts.lines ? line2 : code_1.nil };
       }
       get() {
         return this._scope;
@@ -13583,8 +13583,8 @@ var Doc = class {
     const lines2 = content.split("\n").filter((x) => x);
     const minIndent = Math.min(...lines2.map((x) => x.length - x.trimStart().length));
     const dedented = lines2.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
-    for (const line of dedented) {
-      this.content.push(line);
+    for (const line2 of dedented) {
+      this.content.push(line2);
     }
   }
   compile() {
@@ -36729,16 +36729,16 @@ var ReadBuffer = class {
     if (index === -1) {
       return null;
     }
-    const line = this._buffer.toString("utf8", 0, index).replace(/\r$/, "");
+    const line2 = this._buffer.toString("utf8", 0, index).replace(/\r$/, "");
     this._buffer = this._buffer.subarray(index + 1);
-    return deserializeMessage(line);
+    return deserializeMessage(line2);
   }
   clear() {
     this._buffer = void 0;
   }
 };
-function deserializeMessage(line) {
-  return JSONRPCMessageSchema.parse(JSON.parse(line));
+function deserializeMessage(line2) {
+  return JSONRPCMessageSchema.parse(JSON.parse(line2));
 }
 function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
@@ -36891,13 +36891,15 @@ var momentInput = external_exports.object({
   backupPlace: external_exports.string().optional()
 });
 var REVEALING = /propos|engage|\bring\b|marry|marriage|wedding|honeymoon|anniversar|surpris|prosid|zaprosi|veridb|prsten|vencanj|svadb|godisnjic|medeni|iznenad|просид|запроси|веридб|прстен|венчањ|свадб|годишњиц|медени|изненађ/i;
+function revealing(text) {
+  return REVEALING.test(text) || REVEALING.test(text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+}
 function assertValid(trip) {
   if (trip.startDate && trip.endDate && trip.endDate < trip.startDate) throw new Error("endDate is before startDate.");
   if (trip.surprise) {
     const shared = [trip.title, ...trip.options.map((o) => o.partnerText), ...trip.schedule.map((s) => s.partnerText)];
     for (const text of shared) {
-      const plain = text?.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      if (text && (REVEALING.test(text) || REVEALING.test(plain))) {
+      if (text && revealing(text)) {
         throw new Error(`"${text}" could reveal the surprise to the partner. Use neutral wording.`);
       }
     }
@@ -37108,9 +37110,9 @@ function renderPage(trip, audience2, partnerSeesDates = false, images = {}) {
 }
 var icsText = (s) => s.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/[,;]/g, "\\$&");
 var icsTime = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
-function fold(line) {
+function fold(line2) {
   let out = "", size = 0;
-  for (const ch of line) {
+  for (const ch of line2) {
     const n = Buffer.byteLength(ch);
     if (size + n > 74) {
       out += "\r\n ";
@@ -38928,20 +38930,20 @@ ${value2}`, dataLines++;
     }
     if (firstCharCode === 58) {
       if (onComment) {
-        const line2 = chunk.slice(start, end);
-        onComment(line2.slice(chunk.charCodeAt(start + 1) === SPACE ? 2 : 1));
+        const line22 = chunk.slice(start, end);
+        onComment(line22.slice(chunk.charCodeAt(start + 1) === SPACE ? 2 : 1));
       }
       return;
     }
-    const line = chunk.slice(start, end), fieldSeparatorIndex = line.indexOf(":");
+    const line2 = chunk.slice(start, end), fieldSeparatorIndex = line2.indexOf(":");
     if (fieldSeparatorIndex === -1) {
-      processField(line, "", line);
+      processField(line2, "", line2);
       return;
     }
-    const field = line.slice(0, fieldSeparatorIndex), offset = line.charCodeAt(fieldSeparatorIndex + 1) === SPACE ? 2 : 1, value = line.slice(fieldSeparatorIndex + offset);
-    processField(field, value, line);
+    const field = line2.slice(0, fieldSeparatorIndex), offset = line2.charCodeAt(fieldSeparatorIndex + 1) === SPACE ? 2 : 1, value = line2.slice(fieldSeparatorIndex + offset);
+    processField(field, value, line2);
   }
-  function processField(field, value, line) {
+  function processField(field, value, line2) {
     switch (field) {
       case "event":
         eventType = value || void 0;
@@ -38958,7 +38960,7 @@ ${value}`, dataLines++;
           new ParseError(`Invalid \`retry\` value: "${value}"`, {
             type: "invalid-retry",
             value,
-            line
+            line: line2
           })
         );
         break;
@@ -38966,7 +38968,7 @@ ${value}`, dataLines++;
         onError(
           new ParseError(
             `Unknown field "${field.length > 20 ? `${field.slice(0, 20)}\u2026` : field}"`,
-            { type: "unknown-field", field, value, line }
+            { type: "unknown-field", field, value, line: line2 }
           )
         );
         break;
@@ -39547,6 +39549,85 @@ async function searchHotels(q) {
   return { currency: q.currency, priceFor: "two adults, whole stay", hotels: rows, more: Math.max(0, hotels.length - rows.length) };
 }
 
+// plugin/src/send.ts
+var ENVELOPE_PAGE = "https://subzone.github.io/hushaway/";
+var words2 = {
+  en: { title: "Send the envelope", how: "Pick the person in the app and press send there.", partner: "For your partner", trusted: "For someone you trust", headline: "Headline", lines: "Text inside, one item per line", message: "Message with the link", copy: "Copy link", more: "Other apps", copied: "Link copied.", blocked: "The browser blocked copying. Copy the link here:", long: "This link is too long for Viber's share button, so it is copied. Paste it into the chat.", note: "Anyone with the link can read the envelope, and a sent link cannot be taken back. Leave out booking codes, document numbers and payment details.", preview: "What they will see", open: "Open in a new tab", subject: "An envelope for you" },
+  sr: { title: "Po\u0161alji kovertu", how: "Izaberi osobu u aplikaciji i tamo po\u0161alji poruku.", partner: "Za partnera", trusted: "Za osobu od poverenja", headline: "Naslov", lines: "Tekst unutra, svaka stavka u svom redu", message: "Poruka uz link", copy: "Kopiraj link", more: "Druge aplikacije", copied: "Link je kopiran.", blocked: "Pregleda\u010D nije dozvolio kopiranje. Link je ovde:", long: "Link je preduga\u010Dak za Viber dugme, pa je kopiran. Nalepi ga u razgovor.", note: "Ko ima link mo\u017Ee da pro\u010Dita kovertu, a poslat link ne mo\u017Ee da se povu\u010De. Izostavi kodove rezervacije, brojeve dokumenata i podatke o pla\u0107anju.", preview: "\u0160ta \u0107e videti", open: "Otvori u novom tabu", subject: "Koverta za tebe" }
+};
+function envelopeCode(lang, headline, lines2) {
+  const all = [headline, ...lines2];
+  const bytes = new TextEncoder().encode([lang + all.length, ...all, "."].join("\n"));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+var envelopeLink = (trip, e) => `${ENVELOPE_PAGE}#${envelopeCode(trip.language, e.headline, e.lines)}`;
+function checkEnvelope(trip, e) {
+  const texts = [e.headline, ...e.lines, e.message];
+  if (texts.some((t) => /\d(?:[ -]?\d){12,18}/.test(t))) throw new Error("This looks like a card or account number. Leave it out: anyone with the link can read it.");
+  if (e.to !== "partner" || !trip.surprise) return [];
+  const bad = texts.find(revealing);
+  if (bad) throw new Error(`"${bad}" could reveal the surprise to the partner. Use neutral wording.`);
+  const all = texts.join("\n").toLowerCase();
+  const known = [trip.destination, ...trip.options.map((o) => o.name), trip.moment?.place];
+  return [...new Set(known.filter((k) => !!k && all.includes(k.toLowerCase())))].map((k) => `The partner would see "${k}". Send it only if the planner wants that.`);
+}
+var esc3 = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+var CSS2 = `
+:root{--wash:#eef2fb;--ink:#141a45;--soft:#545b86;--line:#c3cce6;--rose:#b81f5b;--display:Optima,Candara,"Noto Sans",sans-serif;--text:"Avenir Next",Avenir,"Segoe UI","Noto Sans",sans-serif}:root[lang=sr]{--display:var(--text)}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 var(--text)}:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+main{max-width:1000px;margin:auto;padding:36px 24px 60px;display:grid;grid-template-columns:minmax(0,1fr) 375px;gap:56px}
+h1{font:500 2.4rem/1.1 var(--display);margin:0 0 8px}h2{font:500 1.3rem var(--display);margin:0 0 10px}p{margin:0}.soft{color:var(--soft)}.who{font-weight:600;margin-top:20px}a{color:inherit}
+.field{display:block;font-weight:600;margin-top:18px}.field input,.field textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:400 1rem/1.45 var(--text);color:var(--ink);background:#fff}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 12px}.go a,.go button{border:0;border-radius:999px;background:var(--wash);color:var(--ink);font:600 1rem/1 var(--text);padding:14px 20px;text-decoration:none;cursor:pointer}.go .main{background:var(--rose);color:#fff}.go [hidden]{display:none}
+#status{min-height:1.5em;overflow-wrap:anywhere}iframe{display:block;width:100%;height:620px;border:0;border-radius:18px;margin-bottom:12px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);gap:32px}}
+`;
+var JS = `
+const $ = (id) => document.getElementById(id), q = encodeURIComponent;
+let link = "", timer;
+function update() {
+  const msg = $("message").value.trim(), lines = $("lines").value.split("\\n").map((s) => s.trim()).filter(Boolean);
+  link = D.page + "#" + envelopeCode(D.lang, $("headline").value.trim(), lines);
+  const text = (msg + " " + link).trim(), fits = [text, link].find((t) => t.length <= 200);
+  $("whatsapp").href = "https://wa.me/?text=" + q(text);
+  $("email").href = "mailto:?subject=" + q(D.w.subject) + "&body=" + q(text);
+  $("viber").href = "viber://forward?text=" + q(fits || msg);
+  $("viber").dataset.copy = fits ? "" : "1";
+  $("open").href = link;
+  $("status").textContent = "";
+  clearTimeout(timer);
+  timer = setTimeout(() => $("view").contentWindow.location.replace(link), 300);
+}
+async function copy(done) {
+  try { await navigator.clipboard.writeText(link); $("status").textContent = done; }
+  catch { $("status").textContent = D.w.blocked + " " + link; }
+}
+for (const id of ["headline", "lines", "message"]) $(id).oninput = update;
+$("copy").onclick = () => copy(D.w.copied);
+$("viber").onclick = () => { if ($("viber").dataset.copy) copy(D.w.long); };
+if (navigator.share) {
+  $("more").hidden = false;
+  $("more").onclick = () => navigator.share({ text: $("message").value.trim(), url: link }).catch(() => {});
+}
+update();
+`;
+function renderSendPage(trip, e) {
+  const w = words2[trip.language];
+  const data = JSON.stringify({ page: ENVELOPE_PAGE, lang: trip.language, w }).replace(/</g, "\\u003c");
+  return `<!DOCTYPE html>
+<html lang="${trip.language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>${w.title}</title><style>${CSS2}</style></head><body><main><div>
+<h1>${w.title}</h1><p class="soft">${w.how}</p><p class="who">${w[e.to]}</p>
+<label class="field">${w.headline}<input id="headline" maxlength="80" value="${esc3(e.headline)}"></label>
+<label class="field">${w.lines}<textarea id="lines" rows="4" maxlength="800">
+${esc3(e.lines.join("\n"))}</textarea></label>
+<label class="field">${w.message}<input id="message" maxlength="140" value="${esc3(e.message)}"></label>
+<div class="go"><a class="main" id="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="main" id="viber">Viber</a><a class="main" id="email">Email</a><button id="copy" type="button">${w.copy}</button><button id="more" type="button" hidden>${w.more}</button></div>
+<p id="status" class="soft" role="status"></p><p class="soft">${w.note}</p>
+</div><div><h2>${w.preview}</h2><iframe id="view" title="${w.preview}"></iframe><a id="open" target="_blank" rel="noopener noreferrer">${w.open}</a></div></main>
+<script>const D=${data};${envelopeCode.toString()}${JS}</script></body></html>`;
+}
+
 // plugin/src/store.ts
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -39605,10 +39686,11 @@ function deleteTrip(id) {
 }
 
 // plugin/src/server.ts
-var server = new McpServer({ name: "hushaway", version: "0.4.0" });
+var server = new McpServer({ name: "hushaway", version: "0.5.0" });
 var newId = (bytes = 3) => randomBytes2(bytes).toString("hex");
 var tripId = external_exports.string().describe("Trip id");
 var audience = external_exports.enum(["planner", "partner"]);
+var line = external_exports.string().trim().min(1).regex(/^[^\r\n]*$/, "Use one line");
 var reply = (data) => ({ content: [{ type: "text", text: JSON.stringify(data) }] });
 function change(id, edit) {
   const trip = loadTrip(id);
@@ -39796,6 +39878,23 @@ server.registerTool("create_proposal_page", {
   const trip = loadTrip(tripId2);
   const images = audience2 === "planner" ? await fetchImages(trip.options.flatMap((o) => o.image ?? [])) : {};
   return reply({ file: saveExport(trip, audience2, "html", renderPage(trip, audience2, partnerSeesDates, images), await projectFolder()), warnings: audience2 === "planner" ? warnings(trip) : void 0 });
+});
+server.registerTool("create_envelope_link", {
+  title: "Create envelope link",
+  description: "Make a link that opens as a sealed envelope, and a page with WhatsApp, Viber, and email buttons for it. This sends nothing. Anyone with the link can read the text, so pass only text the planner approved.",
+  inputSchema: {
+    tripId,
+    to: external_exports.enum(["partner", "trusted"]).describe("partner: only the teaser. trusted: a friend or relative who may know the booking."),
+    headline: line.max(80),
+    lines: external_exports.array(line.max(160)).max(8).default([]),
+    message: line.max(140).describe("Short text sent with the link. The recipient reads it before opening the envelope.")
+  },
+  annotations: write2
+}, async ({ tripId: tripId2, ...envelope }) => {
+  const trip = loadTrip(tripId2);
+  const warnings2 = checkEnvelope(trip, envelope);
+  const file2 = saveExport(trip, "planner", `send-${envelope.to}.html`, renderSendPage(trip, envelope), await projectFolder());
+  return reply({ file: file2, link: envelopeLink(trip, envelope), warnings: warnings2 });
 });
 server.registerTool("export_calendar", {
   title: "Export calendar",
