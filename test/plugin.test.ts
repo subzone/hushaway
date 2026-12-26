@@ -75,6 +75,12 @@ test("wording that reveals a surprise is refused", async () => {
   await assert.rejects(call("update_trip", { tripId, changes: { surprise: true } }), /reveal/);
 });
 
+test("a weekend trip needs no big moment", async () => {
+  const tripId = await newTrip({ occasion: "weekend", title: "Two days away" });
+  const { warnings } = await call("set_schedule", { tripId, items: [{ start: "2027-05-15T10:00", end: "2027-05-15T12:00", timeZone: "Europe/Rome", title: "Walk" }] });
+  assert.ok(!(warnings ?? []).some((w: string) => /moment|backup/.test(w)));
+});
+
 test("warnings cover budget, overlap, backup, and unconfirmed requests", async () => {
   const tripId = await newTrip();
   const { options } = await call("save_options", { tripId, other: [{ kind: "hotel", name: "H", price: 1200, source: "trivago" }] });

@@ -36848,7 +36848,7 @@ function isRealDate(s) {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 var detailsFields = {
-  occasion: external_exports.enum(["anniversary", "proposal", "honeymoon"]),
+  occasion: external_exports.enum(["weekend", "anniversary", "proposal", "honeymoon"]),
   title: external_exports.string().min(1).max(80).describe("Neutral name. In surprise mode it must not reveal the occasion, because it appears in the partner page and calendar."),
   surprise: external_exports.boolean().describe("True when the partner must not find out"),
   language: external_exports.enum(["sr", "en"]).describe("Language of the pages: sr for Serbian speakers, otherwise en"),
@@ -39443,7 +39443,7 @@ function keep(option) {
   return ref;
 }
 async function callRemote(url2, name, args) {
-  const client = new Client({ name: "hushaway", version: "0.3.0" });
+  const client = new Client({ name: "hushaway", version: "0.4.0" });
   try {
     await client.connect(new StreamableHTTPClientTransport(new URL(url2)));
     const result = await client.callTool({ name, arguments: args }, void 0, { timeout: 45e3 });
@@ -39605,7 +39605,7 @@ function deleteTrip(id) {
 }
 
 // plugin/src/server.ts
-var server = new McpServer({ name: "hushaway", version: "0.3.0" });
+var server = new McpServer({ name: "hushaway", version: "0.4.0" });
 var newId = (bytes = 3) => randomBytes2(bytes).toString("hex");
 var tripId = external_exports.string().describe("Trip id");
 var audience = external_exports.enum(["planner", "partner"]);
@@ -39630,7 +39630,7 @@ var search = { readOnlyHint: true, destructiveHint: false, openWorldHint: true }
 var write2 = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
 server.registerTool("create_trip", {
   title: "Create trip",
-  description: "Start a special-occasion trip: anniversary, proposal, or honeymoon.",
+  description: "Start a trip for two: weekend getaway, anniversary, proposal, or honeymoon.",
   inputSchema: { ...detailsFields, currency: detailsFields.currency.default("EUR"), language: detailsFields.language.default("en") },
   annotations: write2
 }, async (input2) => {

@@ -24,7 +24,7 @@ function keep(option: Found): string {
 }
 
 async function callRemote(url: string, name: string, args: Record<string, unknown>): Promise<any> {
-  const client = new Client({ name: "hushaway", version: "0.3.0" });
+  const client = new Client({ name: "hushaway", version: "0.4.0" });
   try {
     await client.connect(new StreamableHTTPClientTransport(new URL(url)));
     const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 45_000 });

@@ -25,7 +25,7 @@ function isRealDate(s: string) {
 }
 
 export const detailsFields = {
-  occasion: z.enum(["anniversary", "proposal", "honeymoon"]),
+  occasion: z.enum(["weekend", "anniversary", "proposal", "honeymoon"]),
   title: z.string().min(1).max(80).describe("Neutral name. In surprise mode it must not reveal the occasion, because it appears in the partner page and calendar."),
   surprise: z.boolean().describe("True when the partner must not find out"),
   language: z.enum(["sr", "en"]).describe("Language of the pages: sr for Serbian speakers, otherwise en"),
@@ -84,7 +84,7 @@ export type SpecialRequest = {
 };
 export type Trip = {
   id: string;
-  occasion: "anniversary" | "proposal" | "honeymoon";
+  occasion: "weekend" | "anniversary" | "proposal" | "honeymoon";
   title: string;
   surprise: boolean;
   language: "sr" | "en";

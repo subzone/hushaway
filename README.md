@@ -1,6 +1,6 @@
 # Hushaway
 
-A Claude plugin that plans anniversaries, proposals, and honeymoons, and keeps the surprise a surprise. It searches live flights and hotels, plans the days around the big moment, and gives your partner a sealed envelope that shows only what you approve.
+A Claude plugin that plans a weekend away for two and keeps it a surprise. It also handles anniversaries, proposals, and honeymoons. It searches live flights and hotels, plans each day, and gives your partner a sealed envelope that shows only what you approve.
 
 ```bash
 claude plugin marketplace add subzone/hushaway

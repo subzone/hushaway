@@ -10,7 +10,7 @@ import { fromRef, searchFlights, searchHotels } from "./search.ts";
 import { deleteTrip, listTrips, loadTrip, saveExport, saveTrip } from "./store.ts";
 import { assertValid, day, detailsFields, momentInput, optionInput, scheduleInput, warnings, type Trip } from "./trip.ts";
 
-const server = new McpServer({ name: "hushaway", version: "0.3.0" });
+const server = new McpServer({ name: "hushaway", version: "0.4.0" });
 const newId = (bytes = 3) => randomBytes(bytes).toString("hex");
 const tripId = z.string().describe("Trip id");
 const audience = z.enum(["planner", "partner"]);
@@ -42,7 +42,7 @@ const write = { readOnlyHint: false, destructiveHint: false, openWorldHint: fals
 
 server.registerTool("create_trip", {
   title: "Create trip",
-  description: "Start a special-occasion trip: anniversary, proposal, or honeymoon.",
+  description: "Start a trip for two: weekend getaway, anniversary, proposal, or honeymoon.",
   inputSchema: { ...detailsFields, currency: detailsFields.currency.default("EUR"), language: detailsFields.language.default("en") },
   annotations: write,
 }, async (input) => {

@@ -1,8 +1,8 @@
 {
   "name": "hushaway",
   "displayName": "Hushaway",
-  "version": "0.3.0",
-  "description": "Plan an anniversary, proposal, or honeymoon with live flight and hotel prices, a backup plan, and a page for your partner that keeps the surprise.",
+  "version": "0.4.0",
+  "description": "Plan a weekend getaway, anniversary, proposal, or honeymoon with live flight and hotel prices, a backup plan, and a page for your partner that keeps the surprise.",
   "author": { "name": "subzone", "url": "https://github.com/subzone" },
   "license": "MIT",
   "homepage": "https://github.com/subzone/hushaway",
@@ -11,6 +11,6 @@
   "privacyPolicyUrl": "https://github.com/subzone/hushaway/blob/main/PRIVACY.md",
   "supportUrl": "https://github.com/subzone/hushaway/issues",
   "documentationUrl": "https://github.com/subzone/hushaway/blob/main/plugin/README.md",
-  "keywords": ["travel", "proposal", "anniversary", "honeymoon", "surprise"],
+  "keywords": ["travel", "weekend", "proposal", "anniversary", "honeymoon", "surprise"],
   "network": { "hosts": ["mcp.kiwi.com", "mcp.trivago.com", "images.kiwi.com", "imgcy.trivago.com"] }
 }

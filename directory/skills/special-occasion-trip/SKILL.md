@@ -1,9 +1,9 @@
 ---
 name: special-occasion-trip
-description: Plan an anniversary, marriage proposal, or honeymoon trip from first idea to booking links, including surprise trips. Use when someone wants to plan a romantic trip, propose while travelling, celebrate an anniversary away, or organize a honeymoon, in any language (for example "prosidba", "godišnjica", "medeni mesec").
+description: Plan a weekend getaway, city break, or other trip for two, or an anniversary, marriage proposal, or honeymoon, from first idea to booking links, including surprise trips. Use when a couple wants to get away for a few days, someone wants to surprise a partner with a trip, propose while travelling, celebrate an anniversary away, or organize a honeymoon, in any language (for example "beg za vikend", "vikend udvoje", "prosidba", "godišnjica", "medeni mesec").
 ---
 
-# Special-occasion trip
+# Trip for two
 
 Speak the user's language. The user is the planner; the other person is the partner.
 
@@ -36,16 +36,17 @@ Find out what is missing from this list:
 
 | Question | Example options |
 | :--- | :--- |
-| Occasion | Proposal, anniversary, honeymoon |
+| Occasion | Weekend getaway, anniversary, proposal, honeymoon |
 | When | Two or three fitting months, "I'm flexible" |
 | Departure city | The likely city and nearby airports |
 | Total budget for two | Three or four ranges |
 | Length | Weekend, 4-5 days, a week or more |
-| Surprise | Yes, no. For a proposal, assume yes and do not ask |
+| Surprise | Yes, no. Ask for a weekend too. For a proposal, assume yes and do not ask |
 
 Use one card, or two when more than four answers are missing. After a month is chosen, offer specific dates on the next card. Give the trip a neutral title such as "A weekend in May".
 
 Later, when it matters, ask the same way:
+- **Weekend getaway:** what they want most (food, rest, sights, nightlife), how early they can leave on the first day, and how late they can be back. It needs no big moment; one highlight is enough.
 - **Proposal:** private or public, time of day, photographer, whether the partner suspects anything.
 - **Anniversary:** shared places and tastes, one experience they would remember.
 - **Honeymoon:** wedding date, pace, mix of beach, city, and adventure, and any name change after the wedding.
@@ -56,7 +57,7 @@ Three clearly different destinations or styles, each with why it fits and one dr
 
 ## 3. Search
 
-- **Flights:** leave out self-transfer, because a missed connection on separate tickets can ruin the trip. Offer it only with that warning. Mention missing cabin bags and night flights.
+- **Flights:** leave out self-transfer, because a missed connection on separate tickets can ruin the trip. Offer it only with that warning. Mention missing cabin bags and night flights. For a weekend, weigh the hours at the destination against the price: an early flight home can cost the whole last day, so show the cheaper and the longer option.
 - **Hotels:** ask for free cancellation for proposals.
 - **Facts from the web** (opening hours, tickets, sunset, entry rules, parking): ask once the destination is chosen. If something is not confirmed, say so and do not schedule it as settled.
 

@@ -1,8 +1,8 @@
 # Hushaway
 
-Hushaway helps you plan an anniversary, a marriage proposal, or a honeymoon in Claude, and keeps the surprise a surprise.
+Hushaway plans a weekend away for two in Claude, and keeps it a surprise if you want. It also handles the bigger ones: anniversaries, proposals, and honeymoons.
 
-Tell Claude something like "I want to propose in Santorini in May, flying from Vienna, budget 1,500 euros". It asks a few questions, searches live flights and hotels, plans the days around the big moment, and adds a backup plan for bad weather.
+Tell Claude something like "A surprise weekend in Rome in April, from Vienna, 800 euros for two". It asks a few questions, searches live flights and hotels, plans each day, and adds a backup plan for bad weather.
 
 ## What you get
 
