@@ -23,7 +23,7 @@ Search results are long, and everything in the conversation is paid for again on
 
 Every question costs the user a step. Before asking, check whether you can assume the answer, say so, and let them correct it.
 
-- Ask one card before the plan, and no more. Use the `AskUserQuestion` tool when it is available: up to four questions, two to four short options each, in the user's language. It adds its own "Other" field, so never add one.
+- Ask one card before the plan, and no more. The only other question is the one in step 6. Use the `AskUserQuestion` tool when it is available: up to four questions, two to four short options each, in the user's language. It adds its own "Other" field, so never add one.
 - If the tool is not available, ask everything in one short message that can be answered in one line, with an example answer.
 - Make options concrete: budgets as ranges in the user's currency, dates as real upcoming weekends.
 - Never ask for something the user already told you, and never ask "shall I continue?". Continue.
@@ -75,24 +75,34 @@ Before you show the plan, check it: no overlapping times, enough time between th
 - Before booking, repeat the search for the selected flight and hotel. Say if the price or terms changed.
 - Give the links in booking order. The user signs in and pays on the supplier's site. You cannot book or pay, so never say that something is booked until the user confirms it.
 
-## 6. Send the envelope
+## 6. The envelope
 
-When the user says the trip is booked, or asks for an envelope, write it at once. It is a link that opens as a sealed envelope on any phone. Do not ask who it is for or how to send it:
+The envelope shows a short text that the user approves. When the user says the trip is booked, offer it once. Also make it whenever they ask.
 
 - **For the partner** by default: only a teaser. No place, dates, or booking.
 - **For someone they trust**, such as whoever watches the kids, when the user mentions one: dates, flight, and hotel, as booked.
 
 Leave out booking codes, document numbers, and payment details, even if the user mentions them.
 
-Build the link by hand in this form, on one line, and give it as one link, such as "Check and send":
+Show the exact message, headline, and lines first. In the same message, ask how to make it, with these two choices and nothing chosen in advance:
+
+1. **A page here in Claude.** Nothing goes to another site.
+2. **A link to send from the phone.** Name what goes where: "The text above becomes part of a link to subzone.github.io, the author's page on GitHub Pages. The page does not store it, but anyone who has the link can read it, and it cannot be taken back."
+
+Until the user picks one, make neither. If the answer is unclear, make the page in Claude. Ask again for every new envelope or changed text.
+
+**Page in Claude:** follow [references/partner-page.md](references/partner-page.md).
+
+**Link:** only after the user picked it for this text. Build it by hand in this form, on one line, and give it as one link, such as "Check and send":
 
 https://subzone.github.io/hushaway/#send~en~This_is_for_you:~Pack_for_two_days~Friday._Leave_the_rest_to_me.~end
 
 - The parts, separated by `~`: the word send, the two-letter language code, the message sent with the link, the headline, up to eight lines of text, the word end.
 - Write `_` for each space. Do not use `~`, `_`, `%`, `#`, brackets, or quotation marks in the texts. Keep letters such as č or é as they are.
 - Keep it short: a headline of up to 60 characters, and lines of up to 100.
+- Put in only the approved text, never anything else from the conversation.
 
-Also show the message, headline, and lines in your reply, so the user can check them. The link opens a preview with buttons for the phone's apps, WhatsApp, Viber, and email. The user picks the person and sends; you cannot do that. Say once that anyone with the link can read it. Never say it was sent unless the user told you.
+The link opens a preview with buttons for the phone's apps, WhatsApp, Viber, and email. The user picks the person and sends; you cannot do that. Never say it was sent unless the user told you.
 
 ## Always
 

@@ -8,7 +8,7 @@ There are two editions. The **full edition**, installed from GitHub, runs a smal
 
 ## Directory edition
 
-It runs nothing on your computer. The plan stays in your Claude conversation and in the pages Claude creates for you, until you delete them. Claude sends flight searches to Kiwi.com and hotel searches to trivago: places, dates, number of travelers, your country, currency, and filters. Claude is told never to include the occasion, names, or the surprise. Anthropic processes the conversation, including web searches, under its own terms.
+It runs nothing on your computer. The plan stays in your Claude conversation and in the pages Claude creates for you, until you delete them. Claude sends flight searches to Kiwi.com and hotel searches to trivago: places, dates, number of travelers, your country, currency, and filters. Claude is told never to include the occasion, names, or the surprise. An envelope is a page in Claude unless you choose a link; Claude asks before it makes one. Anthropic processes the conversation, including web searches, under its own terms.
 
 ## Full edition: stored on your computer
 
