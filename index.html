@@ -20,6 +20,10 @@ main{width:min(100%,520px);text-align:center}
 h1{font:500 clamp(2.2rem,9vw,3.2rem)/1.05 var(--display);letter-spacing:-.02em;text-wrap:balance}
 .letter li{margin-top:22px;font:500 1.25rem/1.4 var(--display)}
 .broken{background:#fff;border-radius:14px;padding:34px}.broken h1{font-size:1.8rem;margin-bottom:12px}
+body:has(.send){background:#fff;display:block}.send{text-align:left;padding-bottom:32px}.send h1{font-size:2.1rem;margin-bottom:6px}.send p{color:var(--soft)}
+.go{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 10px}.go a,.go button{border:0;border-radius:999px;background:#eef2fb;color:var(--ink);font:600 1rem/1 var(--text);padding:16px 8px;text-align:center;text-decoration:none;cursor:pointer}.go .main{grid-column:1/-1;background:var(--rose);color:#fff}.go :focus-visible,.send :focus-visible{outline-color:var(--rose)}
+.go .wide{grid-column:1/-1}.send .status{min-height:1.5em;overflow-wrap:anywhere}.send h2{font:500 1.3rem var(--display);margin:22px 0 10px}
+.view{display:grid;align-items:center;min-height:440px;padding:28px 20px;border-radius:18px;background:linear-gradient(#34407e,#8e4a94 48%,#ee8080 80%,#fad08c);text-align:center}.view:has([aria-expanded=true]){padding-top:42%}.view h1{font-size:2.2rem;margin:0}.view p{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.envelope .flap{transition:none}.letter:not([hidden]){animation:none}}
 </style></head>
 <body><main id="main"></main>
@@ -28,6 +32,10 @@ h1{font:500 clamp(2.2rem,9vw,3.2rem)/1.05 var(--display);letter-spacing:-.02em;t
 const WORDS = {
   en: ["Open", "For you", "This link is incomplete", "Ask the sender to share the whole link again."],
   sr: ["Otvori", "Za tebe", "Link nije ceo", "Zamoli pošiljaoca da ponovo pošalje ceo link."]
+};
+const SEND = {
+  en: { title: "Send the envelope", how: "Pick the person in the app and press send there.", share: "Send", copy: "Copy link", copied: "Link copied.", blocked: "The browser blocked copying. Copy the link here:", long: "This link is too long for Viber's button, so it is copied. Paste it into the chat.", preview: "What they will see", message: "Message:", note: "Anyone with the link can read this, and a sent link cannot be taken back.", subject: "An envelope for you", email: "Email" },
+  sr: { title: "Pošalji kovertu", how: "Izaberi osobu u aplikaciji i tamo pošalji poruku.", share: "Pošalji", copy: "Kopiraj link", copied: "Link je kopiran.", blocked: "Pregledač nije dozvolio kopiranje. Link je ovde:", long: "Link je predugačak za Viber dugme, pa je kopiran. Nalepi ga u razgovor.", preview: "Šta će videti", message: "Poruka:", note: "Ko ima link može ovo da pročita, a poslat link ne može da se povuče.", subject: "Koverta za tebe", email: "Mejl" }
 };
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
@@ -38,23 +46,30 @@ function read() {
     const bytes = Uint8Array.from(atob(raw.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
     const parts = new TextDecoder("utf-8", { fatal: true }).decode(bytes).split("\n");
     // The line count and the closing "." reveal a link that was cut short.
-    const head = /^(en|sr)(\d+)$/.exec(parts[0]);
+    const head = /^([a-z]{2})(\d+)$/.exec(parts[0]);
     if (!head || parts.at(-1) !== "." || parts.length !== Number(head[2]) + 2) return null;
     return { lang: head[1], title: parts[1], lines: parts.slice(2, -1) };
   } catch { return null; }
 }
 
-function draw() {
-  const main = document.getElementById("main"), data = read();
-  const words = WORDS[data ? data.lang : "en"];
-  main.replaceChildren();
-  if (!data) {
-    const box = make("div", "broken");
-    box.append(make("h1", "", words[2]), make("p", "", words[3]));
-    main.append(box);
-    return;
-  }
-  document.documentElement.lang = data.lang;
+/** The planner's link: #send~en~message~headline~line~end, with "_" for spaces. It is plain so that Claude can write it by hand. */
+function readSend() {
+  const raw = location.hash.slice(1);
+  if (raw.length > 4000) return null;
+  try {
+    const parts = raw.split("~").map(p => decodeURIComponent(p.replace(/_/g, " ")).trim());
+    if (parts.length < 5 || parts.at(-1) !== "end" || !/^[a-z]{2}$/.test(parts[1]) || parts.slice(2).some(p => !p || p.includes("\n"))) return null;
+    return { lang: parts[1], message: parts[2], title: parts[3], lines: parts.slice(4, -1) };
+  } catch { return null; }
+}
+
+function write({ lang, title, lines }) {
+  const all = [title, ...lines], bytes = new TextEncoder().encode([lang + all.length, ...all, "."].join("\n"));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function envelope(data) {
+  const words = WORDS[data.lang] || WORDS.en, box = make("div");
   const button = make("button", "envelope"), letter = make("div", "letter"), list = make("ul");
   button.type = "button";
   button.setAttribute("aria-expanded", "false");
@@ -64,8 +79,42 @@ function draw() {
   letter.hidden = true;
   data.lines.forEach(t => list.append(make("li", "", t)));
   letter.append(make("h1", "", data.title.replace(/(\d)–(?=\d)/g, "$1\u2060–\u2060")), list);
-  main.append(button, letter);
   button.onclick = () => { letter.hidden = !letter.hidden; button.setAttribute("aria-expanded", String(!letter.hidden)); };
+  box.append(button, letter);
+  return box;
+}
+
+function sendView(data) {
+  const w = SEND[data.lang] || SEND.en, q = encodeURIComponent;
+  const link = location.href.split("#")[0] + "#" + write(data), text = data.message + " " + link;
+  const box = make("div", "send"), go = make("div", "go"), status = make("p", "status"), view = make("div", "view");
+  const add = (tag, label, cls) => { const e = make(tag, cls, label); if (tag === "button") e.type = "button"; go.append(e); return e; };
+  const copy = async done => {
+    try { await navigator.clipboard.writeText(link); status.textContent = done; }
+    catch { status.textContent = w.blocked + " " + link; }
+  };
+  status.setAttribute("role", "status");
+  if (navigator.share) add("button", w.share, "main").onclick = () => navigator.share({ text: data.message, url: link }).catch(() => {});
+  add("a", "WhatsApp").href = "https://wa.me/?text=" + q(text);
+  // Viber keeps only the first 200 characters, which would cut the link.
+  const fits = [text, link].find(t => t.length <= 200), viber = add("a", "Viber");
+  viber.href = "viber://forward?text=" + q(fits || data.message);
+  if (!fits) viber.onclick = () => copy(w.long);
+  add("a", w.email).href = "mailto:?subject=" + q(w.subject) + "&body=" + q(text);
+  add("button", w.copy, navigator.share ? "wide" : "main").onclick = () => copy(w.copied);
+  view.append(envelope(data));
+  box.append(make("h1", "", w.title), make("p", "", w.how), go, status, make("p", "", w.note), make("h2", "", w.preview), make("p", "", w.message + " " + data.message), view);
+  return box;
+}
+
+function draw() {
+  const main = document.getElementById("main"), send = location.hash.startsWith("#send~"), data = send ? readSend() : read();
+  document.documentElement.lang = data ? data.lang : "en";
+  main.replaceChildren();
+  if (data) return main.append(send ? sendView(data) : envelope(data));
+  const box = make("div", "broken");
+  box.append(make("h1", "", WORDS.en[2]), make("p", "", WORDS.en[3]));
+  main.append(box);
 }
 addEventListener("hashchange", draw);
 draw();
